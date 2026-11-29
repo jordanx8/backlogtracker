@@ -11513,5 +11513,39 @@
     ],
     "igdbId": 138950,
     "lastSynced": 1795385728856
+  },
+  {
+    "id": 1795931072614,
+    "title": "Grand Theft Auto VI",
+    "system": "PlayStation 5",
+    "genre": "Adventure",
+    "status": "playing",
+    "ownership": "digital",
+    "franchise": "",
+    "timeToBeat": null,
+    "rating": null,
+    "notes": "",
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/cocv1v.jpg",
+    "released": "2026",
+    "developer": "Rockstar Games",
+    "criticScore": 97,
+    "gameModes": [
+      "Single player",
+      "Multiplayer",
+      "Co-operative"
+    ],
+    "perspectives": [
+      "First person",
+      "Third person"
+    ],
+    "tags": [
+      "Action",
+      "Comedy",
+      "Sandbox",
+      "Open world"
+    ],
+    "dlc": [],
+    "igdbId": 52189,
+    "lastSynced": 1795931072614
   }
 ]
