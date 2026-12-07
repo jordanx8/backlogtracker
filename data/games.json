@@ -11547,5 +11547,32 @@
     "dlc": [],
     "igdbId": 52189,
     "lastSynced": 1795931072614
+  },
+  {
+    "id": 1796606516450,
+    "title": "Mega Man: Dr. Wily's Revenge",
+    "system": "Game Boy",
+    "genre": "Platformer",
+    "status": "backlog",
+    "ownership": "physical",
+    "franchise": "",
+    "timeToBeat": 2,
+    "rating": null,
+    "notes": "",
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co55bv.jpg",
+    "released": "1991",
+    "developer": "Minakuchi Engineering",
+    "gameModes": [
+      "Single player"
+    ],
+    "perspectives": [
+      "Side view"
+    ],
+    "tags": [
+      "Action"
+    ],
+    "dlc": [],
+    "igdbId": 1733,
+    "lastSynced": 1796606516450
   }
 ]
