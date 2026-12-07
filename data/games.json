@@ -11574,5 +11574,35 @@
     "dlc": [],
     "igdbId": 1733,
     "lastSynced": 1796606516450
+  },
+  {
+    "id": 1796606569502,
+    "title": "Mario Golf",
+    "system": "Nintendo 64",
+    "genre": "Sports",
+    "status": "backlog",
+    "ownership": "physical",
+    "franchise": "",
+    "timeToBeat": null,
+    "rating": null,
+    "notes": "",
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co2uk5.jpg",
+    "released": "1999",
+    "developer": "Camelot",
+    "gameModes": [
+      "Single player",
+      "Multiplayer",
+      "Split screen"
+    ],
+    "perspectives": [
+      "Third person"
+    ],
+    "tags": [
+      "Action",
+      "Fantasy"
+    ],
+    "dlc": [],
+    "igdbId": 3401,
+    "lastSynced": 1796606569502
   }
 ]
