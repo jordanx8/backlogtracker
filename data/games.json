@@ -11604,5 +11604,59 @@
     "dlc": [],
     "igdbId": 3401,
     "lastSynced": 1796606569502
+  },
+  {
+    "id": 1796607661173,
+    "title": "Sonic Unleashed",
+    "system": "Xbox 360",
+    "genre": "Action",
+    "status": "backlog",
+    "ownership": "physical",
+    "franchise": "",
+    "timeToBeat": 13,
+    "rating": null,
+    "notes": "",
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co2v6p.jpg",
+    "released": "2008",
+    "developer": "Sonic Team",
+    "criticScore": 66,
+    "gameModes": [
+      "Single player"
+    ],
+    "perspectives": [
+      "Third person"
+    ],
+    "tags": [
+      "Action",
+      "Horror"
+    ],
+    "dlc": [
+      {
+        "title": "Sonic Unleashed: Apotos & Shamar Adventure Pack",
+        "done": false
+      },
+      {
+        "title": "Sonic Unleashed: Chun-nan Adventure Pack",
+        "done": false
+      },
+      {
+        "title": "Sonic Unleashed: Empire City & Adabat Adventure Pack",
+        "done": false
+      },
+      {
+        "title": "Sonic Unleashed: Holoska Adventure Pack",
+        "done": false
+      },
+      {
+        "title": "Sonic Unleashed: Mazuri Adventure Pack",
+        "done": false
+      },
+      {
+        "title": "Sonic Unleashed: Spagonia Adventure Pack",
+        "done": false
+      }
+    ],
+    "igdbId": 5169,
+    "lastSynced": 1796607661173
   }
 ]
