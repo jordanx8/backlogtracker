@@ -11658,5 +11658,33 @@
     ],
     "igdbId": 5169,
     "lastSynced": 1796607661173
+  },
+  {
+    "id": 1796749132116,
+    "title": "Naruto: Clash of Ninja Revolution 2",
+    "system": "Wii",
+    "genre": "Fighting",
+    "status": "backlog",
+    "ownership": "physical",
+    "franchise": "",
+    "timeToBeat": null,
+    "rating": null,
+    "notes": "",
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co1ulk.jpg",
+    "released": "2008",
+    "developer": "Eighting",
+    "gameModes": [
+      "Single player"
+    ],
+    "perspectives": [
+      "First person",
+      "Third person"
+    ],
+    "tags": [
+      "Action"
+    ],
+    "dlc": [],
+    "igdbId": 21260,
+    "lastSynced": 1796749132116
   }
 ]
