@@ -12793,5 +12793,34 @@
     "dlc": [],
     "igdbId": 68334,
     "lastSynced": 1797344962282
+  },
+  {
+    "id": 1798030931618,
+    "title": "Animal Crossing",
+    "system": "GameCube",
+    "genre": "Simulation",
+    "status": "backlog",
+    "ownership": "physical",
+    "franchise": "",
+    "timeToBeat": null,
+    "rating": null,
+    "notes": "",
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co3wmn.jpg",
+    "released": "2002",
+    "developer": "Nintendo Entertainment Analysis & Development",
+    "gameModes": [
+      "Single player"
+    ],
+    "perspectives": [
+      "Bird view / Isometric"
+    ],
+    "tags": [
+      "Fantasy",
+      "Sandbox",
+      "Kids"
+    ],
+    "dlc": [],
+    "igdbId": 2655,
+    "lastSynced": 1798030931618
   }
 ]
