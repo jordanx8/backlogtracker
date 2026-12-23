@@ -12822,5 +12822,35 @@
     "dlc": [],
     "igdbId": 2655,
     "lastSynced": 1798030931618
+  },
+  {
+    "id": 1798030961687,
+    "title": "The Simpsons: Road Rage",
+    "system": "PlayStation 2",
+    "genre": "Racing",
+    "status": "backlog",
+    "ownership": "physical",
+    "franchise": "",
+    "timeToBeat": null,
+    "rating": null,
+    "notes": "",
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co48x8.jpg",
+    "released": "2001",
+    "developer": "Radical Entertainment",
+    "criticScore": 59,
+    "gameModes": [
+      "Single player",
+      "Split screen"
+    ],
+    "perspectives": [
+      "Third person"
+    ],
+    "tags": [
+      "Comedy",
+      "Open world"
+    ],
+    "dlc": [],
+    "igdbId": 2842,
+    "lastSynced": 1798030961687
   }
 ]
