@@ -12852,5 +12852,31 @@
     "dlc": [],
     "igdbId": 2842,
     "lastSynced": 1798030961687
+  },
+  {
+    "id": 1798031046725,
+    "title": "The Urbz: Sims in the City",
+    "system": "Xbox",
+    "genre": "Simulation",
+    "status": "backlog",
+    "ownership": "",
+    "franchise": "",
+    "timeToBeat": null,
+    "rating": null,
+    "notes": "",
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co1zo9.jpg",
+    "released": "2004",
+    "developer": "Maxis",
+    "criticScore": 48,
+    "gameModes": [
+      "Single player"
+    ],
+    "perspectives": [
+      "Bird view / Isometric"
+    ],
+    "tags": [],
+    "dlc": [],
+    "igdbId": 2158,
+    "lastSynced": 1798031046725
   }
 ]
