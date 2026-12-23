@@ -12878,5 +12878,33 @@
     "dlc": [],
     "igdbId": 2158,
     "lastSynced": 1798031046725
+  },
+  {
+    "id": 1798031082614,
+    "title": "Bakugan Battle Brawlers",
+    "system": "PlayStation 2",
+    "genre": "Strategy",
+    "status": "backlog",
+    "ownership": "physical",
+    "franchise": "",
+    "timeToBeat": null,
+    "rating": null,
+    "notes": "",
+    "cover": "https://images.igdb.com/igdb/image/upload/t_cover_big/co48t0.jpg",
+    "released": "2009",
+    "developer": "Now Production",
+    "gameModes": [
+      "Single player",
+      "Multiplayer",
+      "Split screen"
+    ],
+    "perspectives": [],
+    "tags": [
+      "Action",
+      "Fantasy"
+    ],
+    "dlc": [],
+    "igdbId": 4703,
+    "lastSynced": 1798031082614
   }
 ]
