@@ -11,6 +11,7 @@ import HomePage from './components/HomePage'
 import { createLibrarySync } from './api/storage'
 import { ADD_FROM_IGDB_URL } from './config'
 import SaveStatus from './components/SaveStatus'
+import { stripDerived } from './library'
 import './App.css'
 
 const EMPTY_FILTERS = { status: 'all', system: 'all', genre: 'all', franchise: 'all', ownership: 'all', search: '' }
@@ -101,7 +102,8 @@ export default function App({ token, onSignOut, onUnauthorized }) {
   // ── Game CRUD ────────────────────────────────────────────────────────────────
 
   const updateGame = (updated) => {
-    setGames(prev => prev.map(g => g.id === updated.id ? updated : g))
+    const stored = stripDerived(updated)
+    setGames(prev => prev.map(g => g.id === stored.id ? stored : g))
     setEditingGame(null)
     setShowModal(false)
   }
