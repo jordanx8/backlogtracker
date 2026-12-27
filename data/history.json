@@ -230,21 +230,5 @@
     "from": "backlog",
     "to": "playing",
     "date": "2026-12-20"
-  },
-  {
-    "id": 1798030880000,
-    "gameId": 1791736133263,
-    "subGame": null,
-    "from": "completed",
-    "to": "playing",
-    "date": "2026-12-23"
-  },
-  {
-    "id": 1798030892000,
-    "gameId": 1791736133263,
-    "subGame": null,
-    "from": "playing",
-    "to": "completed",
-    "date": "2026-12-23"
   }
 ]
