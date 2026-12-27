@@ -30,7 +30,7 @@ A pure function in `src/library.js` compares a game before and after and returns
 - Detecting changes in the sync engine at save time was rejected: several changes within one autosave would collapse into one.
 
 ### The Diary replaces the Journal tab
-`AllJournal.jsx` becomes the Diary. Within a day, entries sort by `id`, newest first. The "status only" switch is view state and is not saved.
+`AllJournal.jsx` becomes the Diary. Within a day, entries sort by `id`, newest first. The view switch (everything, status only, completed) is view state and is not saved.
 
 ### One-time import script
 `scripts/backfill-history.js` walks the commits of `data/games.json` and the older `public/data/games.json`, and writes entries for status differences between versions.

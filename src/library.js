@@ -43,17 +43,19 @@ export function statusEvents(before, after, now = Date.now()) {
 /**
  * The diary timeline: status changes and journal entries grouped by day,
  * newest first. Entries of games no longer in the library are left out.
+ * `view` is 'all', 'status' (no journal entries) or 'completed' (completions only).
  */
-export function diaryDays(games, journal, history, { statusOnly = false } = {}) {
+export function diaryDays(games, journal, history, { view = 'all' } = {}) {
   const byId = new Map(games.map(g => [String(g.id), g]))
   const items = []
 
   for (const event of history) {
+    if (view === 'completed' && event.to !== 'completed') continue
     const game = byId.get(String(event.gameId))
     if (game) items.push({ kind: 'status', ...event, game })
   }
 
-  if (!statusOnly) {
+  if (view === 'all') {
     // Sub-game journals are keyed `${gameId}:${subGameTitle}`
     for (const [key, entries] of Object.entries(journal)) {
       const [gameId, subGame = null] = key.split(/:(.*)/s)

@@ -8,7 +8,7 @@ A game only stores its current status, so changing it loses when it was started,
 
 - Record every status change made in the app, with the date, for games and for games inside a collection.
 - Add a Diary tab that shows status changes and journal entries in one timeline, newest first, grouped by day.
-- Add a switch in the Diary to show only status changes.
+- Add a switch in the Diary to show only status changes, or only completions.
 - Let the owner change the date of a status entry or delete it.
 - Replace the Journal tab with the Diary tab.
 - Import past status changes from the repository's commit history, once.

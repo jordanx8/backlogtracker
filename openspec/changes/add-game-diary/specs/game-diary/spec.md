@@ -51,6 +51,13 @@ The Diary SHALL let the owner switch between everything and status changes only,
 - **WHEN** the owner chooses to show status changes only
 - **THEN** journal entries are hidden, along with days that have no status change
 
+### Requirement: Show only completions
+The Diary SHALL offer a view that lists only changes to Completed, including those of games inside collections.
+
+#### Scenario: Completed view
+- **WHEN** the owner chooses the completed view
+- **THEN** only changes to Completed are listed, along with the days that have one
+
 ### Requirement: Correct status entries
 The app SHALL let the owner change the date of a status entry or delete it, without changing the game's current status.
 

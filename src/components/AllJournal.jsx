@@ -16,10 +16,16 @@ function formatDate(iso) {
   })
 }
 
+const VIEWS = {
+  all:       { label: 'Everything',  empty: 'Your diary is empty.',   hint: "Change a game's status or write in its journal to get started." },
+  status:    { label: 'Status only', empty: 'No status changes yet.', hint: "Change a game's status to get started." },
+  completed: { label: 'Completed',   empty: 'No completions yet.',    hint: 'Mark a game as Completed to see it here.' },
+}
+
 /** The Diary: status changes and journal entries in one timeline. */
 export default function AllJournal({ games, journal, history, onDeleteEntry, onOpenJournal, onChangeEventDate, onDeleteEvent }) {
-  const [statusOnly, setStatusOnly] = useState(false)
-  const days  = diaryDays(games, journal, history, { statusOnly })
+  const [view, setView] = useState('all')
+  const days  = diaryDays(games, journal, history, { view })
   const total = days.reduce((n, day) => n + day.items.length, 0)
 
   return (
@@ -30,15 +36,16 @@ export default function AllJournal({ games, journal, history, onDeleteEntry, onO
           <span className="all-journal-count">{total} {total === 1 ? 'entry' : 'entries'}</span>
         )}
         <div className="diary-filter">
-          <button className="btn-ghost btn-sm" aria-pressed={!statusOnly} onClick={() => setStatusOnly(false)}>Everything</button>
-          <button className="btn-ghost btn-sm" aria-pressed={statusOnly} onClick={() => setStatusOnly(true)}>Status only</button>
+          {Object.entries(VIEWS).map(([key, { label }]) => (
+            <button key={key} className="btn-ghost btn-sm" aria-pressed={view === key} onClick={() => setView(key)}>{label}</button>
+          ))}
         </div>
       </div>
 
       {days.length === 0 ? (
         <div className="empty-state">
-          <p>{statusOnly ? 'No status changes yet.' : 'Your diary is empty.'}</p>
-          <p className="empty-state-sub">Change a game's status{statusOnly ? '' : ' or write in its journal'} to get started.</p>
+          <p>{VIEWS[view].empty}</p>
+          <p className="empty-state-sub">{VIEWS[view].hint}</p>
         </div>
       ) : (
         <div className="all-journal-feed">

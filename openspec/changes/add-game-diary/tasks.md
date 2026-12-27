@@ -16,6 +16,7 @@
 - [x] 3.1 Turn the Journal tab into the Diary with status and journal entries in one day-grouped timeline; verify ordering, journal actions and the empty state in the browser
 - [x] 3.2 Add the "status only" switch; verify that journal entries and days without status changes are hidden
 - [x] 3.3 Add date editing and deletion for status entries; verify the entry moves or disappears and the game's status is unchanged
+- [x] 3.4 Add the completed view; verify with a test that only changes to Completed are listed, and in the browser
 
 ## 4. Import past changes
 

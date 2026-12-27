@@ -38,5 +38,13 @@ test('the diary interleaves by day, newest first, and can show status only', () 
   const history = [{ id: 10, gameId: 1, date: '2026-12-02' }, { id: 30, gameId: 99, date: '2026-12-03' }]
   const ids = opts => diaryDays(games, journal, history, opts).map(d => [d.date, d.items.map(i => i.id)])
   assert.deepEqual(ids(), [['2026-12-02', [20, 10]], ['2026-12-01', [5]]])
-  assert.deepEqual(ids({ statusOnly: true }), [['2026-12-02', [10]]])
+  assert.deepEqual(ids({ view: 'status' }), [['2026-12-02', [10]]])
+})
+
+test('the completed view lists only changes to Completed, including inside collections', () => {
+  const event = (id, to, subGame = null) => ({ id, gameId: 1, subGame, from: 'playing', to, date: '2026-12-02' })
+  const history = [event(1, 'completed'), event(2, 'shelved'), event(3, 'completed', 'Mega Man 2')]
+  const journal = { 1: [{ id: 4, date: '2026-12-02', text: 'x' }] }
+  const [day] = diaryDays([{ id: 1 }], journal, history, { view: 'completed' })
+  assert.deepEqual(day.items.map(i => i.id), [3, 1])
 })

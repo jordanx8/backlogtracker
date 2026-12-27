@@ -9,7 +9,7 @@ A personal video game backlog tracker built with React and Vite. Keep track of w
 - **Add from IGDB** – a GitHub Actions workflow finds a game on IGDB from the title and system you enter, and adds it with cover art, details and main-story time to beat
 - **Included games** – track individual games inside collections/bundles with a done checkbox
 - **Journal** – per-game notes
-- **Diary** – status changes and journal entries in one dated timeline, with a status-only view
+- **Diary** – status changes and journal entries in one dated timeline, with status-only and completed views
 - **Stats page** – overview of your collection
 - **Random picker** – can't decide what to play next? Let the app choose
 - **Stored in GitHub** – the library is JSON in this repo, loaded and autosaved through the GitHub API, so every change is a commit
@@ -143,7 +143,7 @@ They are not part of the website build. The app reads and writes them with the G
 
 ### The Diary
 
-The app records a dated entry whenever you change the status of a game, or of a game inside a collection. You can change an entry's date or delete it; neither changes the game's status. Adding a game and checking off DLC are not recorded.
+The app records a dated entry whenever you change the status of a game, or of a game inside a collection. The Diary can show everything, status changes only, or completions only. You can change an entry's date or delete it; neither changes the game's status. Adding a game and checking off DLC are not recorded.
 
 #### Importing past status changes
 
