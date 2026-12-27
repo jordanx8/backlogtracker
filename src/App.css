@@ -859,6 +859,14 @@ body {
 }
 .all-journal-delete:hover { opacity: 1; }
 
+.diary-filter { margin-left: auto; display: flex; gap: 6px; }
+
+.diary-filter button[aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-accent); }
+
+.diary-status-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; color: var(--color-muted); }
+
+.diary-status-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+
 .empty-state-sub {
   font-size: 0.82rem;
   color: var(--color-muted);

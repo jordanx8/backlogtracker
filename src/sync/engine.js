@@ -13,7 +13,7 @@
  */
 
 import { GitHubError } from '../api/github.js'
-import { mergeLibrary } from './merge.js'
+import { mergeHistory, mergeLibrary } from './merge.js'
 import { summarizeChanges } from './summary.js'
 
 export const STATE_KEY = 'backlog_sync_v2'
@@ -34,7 +34,7 @@ function parseFile(text, fallback) {
  * @param {object} opts
  * @param {ReturnType<import('../api/github.js').createGitHubClient>} opts.client
  * @param {Storage} opts.storage                  localStorage-like
- * @param {{ games: string, journal: string }} opts.paths   repo paths of the data files
+ * @param {{ games: string, journal: string, history: string }} opts.paths   repo paths of the data files
  * @param {number} [opts.debounceMs]
  * @param {(event: { status: string, error?: string, library?: object }) => void} [opts.onChange]
  * @param {typeof setTimeout} [opts.setTimer]
@@ -61,7 +61,16 @@ export function createSyncEngine({
   function readState() {
     try {
       const raw = storage.getItem(STATE_KEY)
-      return raw ? JSON.parse(raw) : null
+      if (!raw) return null
+      const cached = JSON.parse(raw)
+      // Cached by a version without status history: the repository may already
+      // hold some, so it has to be read before anything is saved over it.
+      if (!cached.base.history) {
+        cached.base.history  = []
+        cached.local.history = []
+        cached.historyUnread = true
+      }
+      return cached
     } catch {
       return null
     }
@@ -105,11 +114,29 @@ export function createSyncEngine({
 
   // ── remote ───────────────────────────────────────────────────────────────────
 
+  /** Fill in the history a previous version did not cache (see readState). */
+  async function readMissingHistory() {
+    if (!state?.historyUnread) return
+    const sha    = state.baseSha
+    const remote = await fetchRemote(sha)
+    if (!state?.historyUnread || state.baseSha !== sha) return
+    const rest = { ...state }
+    delete rest.historyUnread
+    state = {
+      ...rest,
+      base:  { ...rest.base,  history: remote.history },
+      local: { ...rest.local, history: mergeHistory([], rest.local.history, remote.history) },
+    }
+    writeState()
+    emitLibrary()
+  }
+
   async function fetchRemote(sha) {
-    const files = await client.readFiles(sha, [paths.games, paths.journal])
+    const files = await client.readFiles(sha, [paths.games, paths.journal, paths.history])
     return {
       games:   parseFile(files[paths.games],   []),
       journal: parseFile(files[paths.journal], {}),
+      history: parseFile(files[paths.history], []),
     }
   }
 
@@ -142,6 +169,7 @@ export function createSyncEngine({
   }
 
   async function doSave() {
+    await readMissingHistory()
     for (let attempt = 0; attempt <= MAX_MERGE_RETRIES; attempt++) {
       const startRevision = revision
       const snapshot      = state.local
@@ -152,6 +180,7 @@ export function createSyncEngine({
           files: {
             [paths.games]:   serialize(snapshot.games),
             [paths.journal]: serialize(snapshot.journal),
+            [paths.history]: serialize(snapshot.history),
           },
           message,
         })
@@ -218,7 +247,8 @@ export function createSyncEngine({
       if (legacy) {
         // Old unsaved edits: treat them as local against the current head
         const remote = await fetchRemote(head)
-        state = { baseSha: head, base: remote, local: legacy, dirty: true }
+        // The old version had no history, so keep what the repository holds
+        state = { baseSha: head, base: remote, local: { ...legacy, history: remote.history }, dirty: true }
         writeState()
         clearLegacy()
       } else if (!state || state.baseSha !== head) {
@@ -226,6 +256,7 @@ export function createSyncEngine({
         absorbRemote(head, remote)
         clearLegacy()
       }
+      await readMissingHistory()
 
       if (state.dirty) { setStatus('unsaved'); schedule(0) }
       else setStatus('saved')
@@ -235,9 +266,10 @@ export function createSyncEngine({
     /** Record a local edit. Pass the same objects back to make this a no-op. */
     update(library) {
       if (!state) return
-      if (library.games === state.local.games && library.journal === state.local.journal) return
+      const { games, journal, history = state.local.history } = library
+      if (games === state.local.games && journal === state.local.journal && history === state.local.history) return
       revision++
-      state = { ...state, local: { games: library.games, journal: library.journal }, dirty: true }
+      state = { ...state, local: { games, journal, history }, dirty: true }
       writeState()
       if (status !== 'saving') setStatus('unsaved')
       schedule()
@@ -255,6 +287,7 @@ export function createSyncEngine({
       if (!state || saving) return
       try {
         const head = await client.getHeadSha()
+        await readMissingHistory()
         if (head === state.baseSha) {
           if (status === 'offline' || status === 'error') {
             if (state.dirty) save(); else setStatus('saved')

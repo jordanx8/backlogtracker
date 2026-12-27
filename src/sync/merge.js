@@ -1,5 +1,5 @@
 /**
- * Three-way merge of the library (games + journal).
+ * Three-way merge of the library (games + journal + status history).
  *
  *   base   = what this device last loaded or saved
  *   local  = what this device has now
@@ -100,10 +100,17 @@ export function mergeJournal(base, local, remote) {
   return out
 }
 
-/** Merge the whole library. Each argument is `{ games, journal }`. */
+/** Status history: records keyed by id, merged by the same rules as journal entries. */
+export function mergeHistory(base, local, remote) {
+  const merged = mergeKeyed(byId(base, entryKey), byId(local, entryKey), byId(remote, entryKey))
+  return ordered(merged, (remote ?? []).map(entryKey), (local ?? []).map(entryKey))
+}
+
+/** Merge the whole library. Each argument is `{ games, journal, history }`. */
 export function mergeLibrary(base, local, remote) {
   return {
     games:   mergeGames(base.games, local.games, remote.games),
     journal: mergeJournal(base.journal, local.journal, remote.journal),
+    history: mergeHistory(base.history, local.history, remote.history),
   }
 }

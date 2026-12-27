@@ -1,4 +1,8 @@
+import { useState } from 'react'
 import Icon from './Icon'
+import { diaryDays } from '../library'
+
+const STATUS_LABELS = { backlog: 'Not Started', playing: 'Playing', completed: 'Completed', shelved: 'Shelved', wishlist: 'Wishlist' }
 
 // Parse YYYY-MM-DD as a local date (avoids UTC-midnight off-by-one)
 function parseLocalDate(iso) {
@@ -12,110 +16,111 @@ function formatDate(iso) {
   })
 }
 
-export default function AllJournal({ games, journal, onDeleteEntry, onOpenJournal }) {
-  // Build a lookup from id → game for sub-game key resolution
-  const gameById = Object.fromEntries(games.map(g => [String(g.id), g]))
-
-  // Flatten every entry with its parent game + optional subGame title attached
-  const allEntries = []
-  for (const [key, entries] of Object.entries(journal)) {
-    const colonIdx = key.indexOf(':')
-    if (colonIdx === -1) {
-      // Plain game journal
-      const game = gameById[key]
-      if (!game) continue
-      for (const entry of (entries ?? [])) {
-        allEntries.push({ ...entry, game, subGame: null })
-      }
-    } else {
-      // Sub-game journal: key is `${gameId}:${subGameTitle}`
-      const gameId  = key.slice(0, colonIdx)
-      const subGame = key.slice(colonIdx + 1)
-      const game = gameById[gameId]
-      if (!game) continue
-      for (const entry of (entries ?? [])) {
-        allEntries.push({ ...entry, game, subGame })
-      }
-    }
-  }
-  allEntries.sort((a, b) => {
-    const dateDiff = b.date.localeCompare(a.date)  // YYYY-MM-DD sorts correctly as strings
-    if (dateDiff !== 0) return dateDiff
-    return b.id - a.id   // same date → insertion order, newest first
-  })
-
-  // Group by date string so we can render date headers
-  const groups = []
-  let lastDate = null
-  for (const entry of allEntries) {
-    if (entry.date !== lastDate) {
-      groups.push({ date: entry.date, entries: [] })
-      lastDate = entry.date
-    }
-    groups[groups.length - 1].entries.push(entry)
-  }
-
-  const totalEntries = allEntries.length
+/** The Diary: status changes and journal entries in one timeline. */
+export default function AllJournal({ games, journal, history, onDeleteEntry, onOpenJournal, onChangeEventDate, onDeleteEvent }) {
+  const [statusOnly, setStatusOnly] = useState(false)
+  const days  = diaryDays(games, journal, history, { statusOnly })
+  const total = days.reduce((n, day) => n + day.items.length, 0)
 
   return (
     <div className="all-journal">
       <div className="all-journal-header">
-        <h2 className="all-journal-title">All Journal Entries</h2>
-        {totalEntries > 0 && (
-          <span className="all-journal-count">{totalEntries} {totalEntries === 1 ? 'entry' : 'entries'}</span>
+        <h2 className="all-journal-title">Diary</h2>
+        {total > 0 && (
+          <span className="all-journal-count">{total} {total === 1 ? 'entry' : 'entries'}</span>
         )}
+        <div className="diary-filter">
+          <button className="btn-ghost btn-sm" aria-pressed={!statusOnly} onClick={() => setStatusOnly(false)}>Everything</button>
+          <button className="btn-ghost btn-sm" aria-pressed={statusOnly} onClick={() => setStatusOnly(true)}>Status only</button>
+        </div>
       </div>
 
-      {groups.length === 0 ? (
+      {days.length === 0 ? (
         <div className="empty-state">
-          <p>No journal entries yet.</p>
-          <p className="empty-state-sub">Open any game card and tap the Journal button to get started.</p>
+          <p>{statusOnly ? 'No status changes yet.' : 'Your diary is empty.'}</p>
+          <p className="empty-state-sub">Change a game's status{statusOnly ? '' : ' or write in its journal'} to get started.</p>
         </div>
       ) : (
         <div className="all-journal-feed">
-          {groups.map(group => (
-            <div key={group.date} className="journal-day-group">
+          {days.map(day => (
+            <div key={day.date} className="journal-day-group">
               <div className="journal-day-header">
-                <span className="journal-day-label">{formatDate(group.date)}</span>
+                <span className="journal-day-label">{formatDate(day.date)}</span>
               </div>
 
-              {group.entries.map(entry => {
-                const journalKey = entry.subGame
-                  ? `${entry.game.id}:${entry.subGame}`
-                  : entry.game.id
-                return (
-                  <div key={entry.id} className="all-journal-entry">
-                    <div className="all-journal-entry-game">
-                      {entry.game.cover && (
-                        <img className="all-journal-thumb" src={entry.game.cover} alt="" loading="lazy" />
-                      )}
-                      <div className="all-journal-game-info">
-                        <button
-                          className="all-journal-game-link"
-                          onClick={() => onOpenJournal(entry.subGame
-                            ? { game: entry.game, subGame: entry.subGame }
-                            : entry.game
-                          )}
-                          title="Open journal"
-                        >
-                          {entry.subGame ? `${entry.game.title} › ${entry.subGame}` : entry.game.title}
-                        </button>
-                        <span className="all-journal-game-system">{entry.game.system}</span>
-                      </div>
-                    </div>
-                    <p className="all-journal-entry-text">{entry.text}</p>
-                    <button
-                      className="all-journal-delete"
-                      title="Delete entry"
-                      onClick={() => onDeleteEntry(journalKey, entry.id)}
-                    ><Icon name="trash" size={14} /></button>
-                  </div>
-                )
-              })}
+              {day.items.map(item => (
+                <div key={`${item.kind}-${item.id}`} className="all-journal-entry">
+                  <GameHeading item={item} onOpenJournal={onOpenJournal} />
+                  {item.kind === 'status' ? (
+                    <StatusChange event={item} onChangeDate={onChangeEventDate} onDelete={onDeleteEvent} />
+                  ) : (
+                    <>
+                      <p className="all-journal-entry-text">{item.text}</p>
+                      <button
+                        className="all-journal-delete"
+                        title="Delete entry"
+                        onClick={() => onDeleteEntry(item.subGame ? `${item.game.id}:${item.subGame}` : item.game.id, item.id)}
+                      ><Icon name="trash" size={14} /></button>
+                    </>
+                  )}
+                </div>
+              ))}
             </div>
           ))}
         </div>
       )}
+    </div>
+  )
+}
+
+function GameHeading({ item, onOpenJournal }) {
+  const { game, subGame } = item
+  return (
+    <div className="all-journal-entry-game">
+      {game.cover && (
+        <img className="all-journal-thumb" src={game.cover} alt="" loading="lazy" />
+      )}
+      <div className="all-journal-game-info">
+        <button
+          className="all-journal-game-link"
+          onClick={() => onOpenJournal(subGame ? { game, subGame } : game)}
+          title="Open journal"
+        >
+          {subGame ? `${game.title} › ${subGame}` : game.title}
+        </button>
+        <span className="all-journal-game-system">{game.system}</span>
+      </div>
+    </div>
+  )
+}
+
+function StatusChange({ event, onChangeDate, onDelete }) {
+  const [draft, setDraft] = useState(null)   // the date being edited, or null
+
+  const save = (e) => {
+    e.preventDefault()
+    if (draft) onChangeDate(event.id, draft)
+    setDraft(null)
+  }
+
+  return (
+    <div className="diary-status-row">
+      <span className={`status-badge status-badge--${event.to}`}>{STATUS_LABELS[event.to] ?? event.to}</span>
+      <span>from {STATUS_LABELS[event.from] ?? event.from}</span>
+      <div className="diary-status-actions">
+        {draft === null ? (
+          <>
+            <button className="icon-btn" title="Change date" onClick={() => setDraft(event.date)}><Icon name="edit" size={14} /></button>
+            <button className="icon-btn" title="Delete status entry" onClick={() => onDelete(event.id)}><Icon name="trash" size={14} /></button>
+          </>
+        ) : (
+          <form className="diary-status-actions" onSubmit={save}>
+            <input type="date" aria-label="Date" value={draft} onChange={e => setDraft(e.target.value)} required />
+            <button type="submit" className="btn-primary btn-sm">Save</button>
+            <button type="button" className="btn-ghost btn-sm" onClick={() => setDraft(null)}>Cancel</button>
+          </form>
+        )}
+      </div>
     </div>
   )
 }

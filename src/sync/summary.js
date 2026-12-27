@@ -14,7 +14,7 @@ function changedFields(a, b) {
 }
 
 /**
- * Describe what changed from `prev` to `next` (each `{ games, journal }`)
+ * Describe what changed from `prev` to `next` (each `{ games, journal, history }`)
  * as a one-line commit message.
  */
 export function summarizeChanges(prev, next) {
@@ -53,6 +53,21 @@ export function summarizeChanges(prev, next) {
     journalNames.push(sub ? sub : title(id))
   }
   if (journalNames.length) parts.push(`journal ${listNames([...new Set(journalNames)])}`)
+
+  // Status history. New entries for a game already named above need no mention.
+  const named = new Set([...nextById].filter(([id, g]) => !same(prevById.get(id), g)).map(([id]) => id))
+  const ph = new Map((prev.history ?? []).map(e => [e.id, e]))
+  const nh = new Map((next.history ?? []).map(e => [e.id, e]))
+  const diaryNames = []
+  for (const entryId of new Set([...ph.keys(), ...nh.keys()])) {
+    const before = ph.get(entryId), after = nh.get(entryId)
+    if (same(before, after)) continue
+    const { gameId, subGame } = after ?? before
+    if (!nextById.has(gameId) && prevById.has(gameId)) continue
+    if (!before && named.has(gameId)) continue
+    diaryNames.push(subGame ?? title(gameId))
+  }
+  if (diaryNames.length) parts.push(`diary ${listNames([...new Set(diaryNames)])}`)
 
   if (!parts.length) return 'Update library'
   return `Update library: ${parts.join('; ')}`

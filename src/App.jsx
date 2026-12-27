@@ -11,7 +11,7 @@ import HomePage from './components/HomePage'
 import { createLibrarySync } from './api/storage'
 import { ADD_FROM_IGDB_URL } from './config'
 import SaveStatus from './components/SaveStatus'
-import { stripDerived } from './library'
+import { statusEvents, stripDerived } from './library'
 import './App.css'
 
 const EMPTY_FILTERS = { status: 'all', system: 'all', genre: 'all', franchise: 'all', ownership: 'all', search: '' }
@@ -19,6 +19,7 @@ const EMPTY_FILTERS = { status: 'all', system: 'all', genre: 'all', franchise: '
 export default function App({ token, onSignOut, onUnauthorized }) {
   const [games, setGames]       = useState([])
   const [journal, setJournal]   = useState({})
+  const [history, setHistory]   = useState([])
   const [loaded, setLoaded]     = useState(false)
   const [loadError, setLoadError] = useState('')
   const [sync, setSync]         = useState({ status: 'saved' })
@@ -38,6 +39,7 @@ export default function App({ token, onSignOut, onUnauthorized }) {
     if (event.library) {
       setGames(event.library.games)
       setJournal(event.library.journal)
+      setHistory(event.library.history)
     }
     setSync({ status: event.status, error: event.error })
     if (event.status === 'unauthorized') onUnauthorizedRef.current()
@@ -50,12 +52,14 @@ export default function App({ token, onSignOut, onUnauthorized }) {
     if (cached) {
       setGames(cached.games)
       setJournal(cached.journal)
+      setHistory(cached.history)
       setLoaded(true)
     }
     engine.load()
       .then(lib => {
         setGames(lib.games)
         setJournal(lib.journal)
+        setHistory(lib.history)
         setLoaded(true)
       })
       .catch(e => {
@@ -72,8 +76,8 @@ export default function App({ token, onSignOut, onUnauthorized }) {
   // ── Autosave: hand every change to the engine (same objects back = no-op) ────
   useEffect(() => {
     if (!loaded) return
-    engine.update({ games, journal })
-  }, [games, journal, loaded, engine])
+    engine.update({ games, journal, history })
+  }, [games, journal, history, loaded, engine])
 
   // ── Save when leaving, pick up other devices' changes when returning ────────
   useEffect(() => {
@@ -101,23 +105,32 @@ export default function App({ token, onSignOut, onUnauthorized }) {
 
   // ── Game CRUD ────────────────────────────────────────────────────────────────
 
+  // Kept outside the state updaters so a change is never recorded twice
+  const recordStatus = (before, after) => {
+    const events = statusEvents(before, after)
+    if (events.length) setHistory(prev => [...prev, ...events])
+  }
+
   const updateGame = (updated) => {
     const stored = stripDerived(updated)
+    recordStatus(games.find(g => g.id === stored.id), stored)
     setGames(prev => prev.map(g => g.id === stored.id ? stored : g))
     setEditingGame(null)
     setShowModal(false)
   }
 
   const updateIncludedStatus = (gameId, index, status) => {
-    setGames(prev => prev.map(g => {
-      if (g.id !== gameId) return g
-      const next = (g.includedGames ?? []).map((item, i) => {
+    const withStatus = (g) => ({
+      ...g,
+      includedGames: (g.includedGames ?? []).map((item, i) => {
         if (i !== index) return item
         const title = typeof item === 'string' ? item : item.title
         return { title, status, done: status === 'completed' }
-      })
-      return { ...g, includedGames: next }
-    }))
+      }),
+    })
+    const game = games.find(g => g.id === gameId)
+    if (game) recordStatus(game, withStatus(game))
+    setGames(prev => prev.map(g => g.id === gameId ? withStatus(g) : g))
   }
 
   const toggleDlc = (gameId, index) => {
@@ -133,6 +146,7 @@ export default function App({ token, onSignOut, onUnauthorized }) {
 
   const deleteGame = (id) => {
     setGames(prev => prev.filter(g => g.id !== id))
+    setHistory(prev => prev.filter(e => e.gameId !== id))
     setJournal(prev => {
       const next = { ...prev }
       // Remove main journal + any sub-game journals keyed as `${id}:*`
@@ -155,6 +169,15 @@ export default function App({ token, onSignOut, onUnauthorized }) {
 
   const deleteEntry = (journalKey, entryId) => {
     setJournal(prev => ({ ...prev, [journalKey]: (prev[journalKey] ?? []).filter(e => e.id !== entryId) }))
+  }
+
+  // ── Status history corrections (the game keeps its status) ───────────────────
+  const changeEventDate = (eventId, date) => {
+    setHistory(prev => prev.map(e => e.id === eventId ? { ...e, date } : e))
+  }
+
+  const deleteEvent = (eventId) => {
+    setHistory(prev => prev.filter(e => e.id !== eventId))
   }
 
   // ── Derived data ─────────────────────────────────────────────────────────────
@@ -239,7 +262,7 @@ export default function App({ token, onSignOut, onUnauthorized }) {
           <button className={`tab-btn${tab === 'home'       ? ' tab-btn--active' : ''}`} onClick={() => setTab('home')}><Icon name="home" size={14} /> Home</button>
           <button className={`tab-btn${tab === 'collection' ? ' tab-btn--active' : ''}`} onClick={() => setTab('collection')}><Icon name="collection" size={14} /> Collection</button>
           <button className={`tab-btn${tab === 'wishlist'   ? ' tab-btn--active' : ''}`} onClick={() => setTab('wishlist')}><Icon name="wishlist" size={14} /> Wishlist{counts.wishlist > 0 ? ` (${counts.wishlist})` : ''}</button>
-          <button className={`tab-btn${tab === 'journal'    ? ' tab-btn--active' : ''}`} onClick={() => setTab('journal')}><Icon name="journal" size={14} /> Journal</button>
+          <button className={`tab-btn${tab === 'diary'      ? ' tab-btn--active' : ''}`} onClick={() => setTab('diary')}><Icon name="journal" size={14} /> Diary</button>
           <button className={`tab-btn${tab === 'stats'      ? ' tab-btn--active' : ''}`} onClick={() => setTab('stats')}><Icon name="stats" size={14} /> Stats</button>
         </nav>
       </header>
@@ -308,10 +331,13 @@ export default function App({ token, onSignOut, onUnauthorized }) {
           />
         )}
 
-        {tab === 'journal' && (
+        {tab === 'diary' && (
           <AllJournal
             games={games}
             journal={journal}
+            history={history}
+            onChangeEventDate={changeEventDate}
+            onDeleteEvent={deleteEvent}
             onDeleteEntry={deleteEntry}
             onOpenJournal={g => setJournalGame(g?.game ? g : { game: g })}
           />

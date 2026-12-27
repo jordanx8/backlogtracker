@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { mergeGames, mergeJournal, mergeLibrary, mergeRecord, same } from './merge.js'
+import { mergeGames, mergeHistory, mergeJournal, mergeLibrary, mergeRecord, same } from './merge.js'
 
 const g = (id, fields = {}) => ({ id, title: `Game ${id}`, status: 'backlog', rating: null, tags: [], ...fields })
 
@@ -112,6 +112,7 @@ test('mergeLibrary merges games and journal together', () => {
   assert.deepEqual(mergeLibrary(base, local, remote), {
     games:   [g(1, { rating: 7 }), g(2)],
     journal: { 2: [{ id: 9, date: 'd', text: 't' }] },
+    history: [],
   })
 })
 
@@ -122,4 +123,20 @@ test('same() ignores key order', () => {
 
 test('mergeRecord with no base treats both sides as additions', () => {
   assert.deepEqual(mergeRecord({}, { id: 1, a: 1 }, { id: 1, b: 2 }), { id: 1, a: 1, b: 2 })
+})
+
+const event = (id, date = '2026-12-01') => ({ id, gameId: 1, date })
+
+test('history: entries added on both sides are all kept', () => {
+  assert.deepEqual(mergeHistory([event(1)], [event(1), event(2)], [event(1), event(3)]), [event(1), event(3), event(2)])
+})
+
+test('history: a re-dated entry and a deletion survive the merge', () => {
+  const base = [event(1), event(2)]
+  assert.deepEqual(mergeHistory(base, [event(1, '2026-11-20'), event(2)], [event(1)]), [event(1, '2026-11-20')])
+})
+
+test('history: a library without it merges as empty', () => {
+  const bare = { games: [], journal: {} }
+  assert.deepEqual(mergeLibrary(bare, bare, bare).history, [])
 })

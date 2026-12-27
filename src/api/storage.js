@@ -1,7 +1,6 @@
 /**
- * Library persistence: the games and journal live in the GitHub repository
- * (data/games.json, data/journal.json) and are loaded and autosaved through
- * the GitHub API. See src/sync/engine.js for the sync and merge behaviour.
+ * Library persistence: the games, journal and status history live in the GitHub
+ * repository (data/*.json) and are loaded and autosaved through the GitHub API. See src/sync/engine.js for the sync and merge behaviour.
  */
 
 import { config } from '../config'
@@ -11,6 +10,7 @@ import { createSyncEngine } from '../sync/engine'
 export const DATA_PATHS = {
   games:   `${config.dataDir}/games.json`,
   journal: `${config.dataDir}/journal.json`,
+  history: `${config.dataDir}/history.json`,
 }
 
 export function githubClient(token) {

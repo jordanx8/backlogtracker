@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createSyncEngine, STATE_KEY, LEGACY_KEYS, serialize } from './engine.js'
 import { GitHubError } from '../api/github.js'
 
-const PATHS = { games: 'data/games.json', journal: 'data/journal.json' }
+const PATHS = { games: 'data/games.json', journal: 'data/journal.json', history: 'data/history.json' }
 
 /** In-memory "GitHub": a linear branch of commits holding file contents. */
 function fakeRepo(initial = { games: [], journal: {} }) {
@@ -14,18 +14,18 @@ function fakeRepo(initial = { games: [], journal: {} }) {
     commits.set(sha, { files, message })
     return sha
   }
-  let head = add({ [PATHS.games]: serialize(initial.games), [PATHS.journal]: serialize(initial.journal) }, 'init')
+  let head = add({ [PATHS.games]: serialize(initial.games), [PATHS.journal]: serialize(initial.journal), [PATHS.history]: serialize(initial.history ?? []) }, 'init')
   const repo = {
     commits,
     get head() { return head },
     files() { return commits.get(head).files },
     library() {
       const f = repo.files()
-      return { games: JSON.parse(f[PATHS.games]), journal: JSON.parse(f[PATHS.journal]) }
+      return { games: JSON.parse(f[PATHS.games]), journal: JSON.parse(f[PATHS.journal]), history: JSON.parse(f[PATHS.history] ?? '[]') }
     },
     /** Simulate another device committing directly. */
     push(library, message = 'other device') {
-      head = add({ [PATHS.games]: serialize(library.games), [PATHS.journal]: serialize(library.journal) }, message)
+      head = add({ [PATHS.games]: serialize(library.games), [PATHS.journal]: serialize(library.journal), [PATHS.history]: serialize(library.history ?? []) }, message)
     },
     failNext: null,
     client: {
@@ -219,6 +219,7 @@ test('unsaved edits from the previous app version are merged and saved', async (
   assert.deepEqual(repo.library(), {
     games:   [game(1, { status: 'completed' }), game(2)],
     journal: { 1: [{ id: 5, text: 'old note' }] },
+    history: [],
   })
   for (const k of Object.values(LEGACY_KEYS)) assert.equal(storage.getItem(k), null)
 })
@@ -236,7 +237,7 @@ test('missing data files load as an empty library', async () => {
   const repo = fakeRepo()
   repo.commits.get(repo.head).files = {}
   const { engine } = engineFor(repo)
-  assert.deepEqual(await engine.load(), { games: [], journal: {} })
+  assert.deepEqual(await engine.load(), { games: [], journal: {}, history: [] })
 })
 
 test('clear removes everything stored on the device', async () => {
@@ -246,4 +247,37 @@ test('clear removes everything stored on the device', async () => {
   engine.clear()
   assert.equal(storage.getItem(STATE_KEY), null)
   assert.equal(engine.cached(), null)
+})
+
+test('a repository without history loads as empty, and new entries are committed', async () => {
+  const repo = fakeRepo({ games: [game(1)], journal: {} })
+  delete repo.commits.get(repo.head).files[PATHS.history]
+  const { engine, timers } = engineFor(repo)
+  const lib = await engine.load()
+  assert.deepEqual(lib.history, [])
+  engine.update({ ...lib, history: [{ id: 1, gameId: 1 }] })
+  await timers.fire()
+  assert.deepEqual(repo.library().history, [{ id: 1, gameId: 1 }])
+  assert.equal(repo.commits.get(repo.head).message, 'Update library: diary Game 1')
+})
+
+/** State as the previous version cached it, at the current head. */
+const cachedWithoutHistory = (repo, extra = {}) => {
+  const lib = { games: [game(1)], journal: {} }
+  return memoryStorage({ [STATE_KEY]: JSON.stringify({ baseSha: repo.head, base: lib, local: lib, dirty: false, ...extra }) })
+}
+
+test('a device cached without history reads it before showing the library', async () => {
+  const repo = fakeRepo({ games: [game(1)], journal: {}, history: [{ id: 1, gameId: 1 }] })
+  const { engine } = engineFor(repo, cachedWithoutHistory(repo))
+  assert.deepEqual(engine.cached().history, [])
+  assert.deepEqual((await engine.load()).history, [{ id: 1, gameId: 1 }])
+})
+
+test('saving from a device cached without history keeps the repository history', async () => {
+  const repo = fakeRepo({ games: [game(1)], journal: {}, history: [{ id: 1, gameId: 1 }] })
+  const { engine, timers } = engineFor(repo, cachedWithoutHistory(repo))
+  engine.update({ ...engine.cached(), history: [{ id: 2, gameId: 1 }] })
+  await timers.fire()
+  assert.deepEqual(repo.library().history.map(e => e.id), [1, 2])
 })

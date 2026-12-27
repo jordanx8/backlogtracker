@@ -8,7 +8,8 @@ A personal video game backlog tracker built with React and Vite. Keep track of w
 - **Filtering and sorting** – filter by status, system, genre, franchise, ownership, or text search
 - **Add from IGDB** – a GitHub Actions workflow finds a game on IGDB from the title and system you enter, and adds it with cover art, details and main-story time to beat
 - **Included games** – track individual games inside collections/bundles with a done checkbox
-- **Journal** – per-game notes, plus a combined journal view across all games
+- **Journal** – per-game notes
+- **Diary** – status changes and journal entries in one dated timeline, with a status-only view
 - **Stats page** – overview of your collection
 - **Random picker** – can't decide what to play next? Let the app choose
 - **Stored in GitHub** – the library is JSON in this repo, loaded and autosaved through the GitHub API, so every change is a commit
@@ -127,10 +128,11 @@ Drop `--preview` to commit. Other flags: `--ownership`, `--year`, `--igdb-id`, `
 
 ## How Data Is Stored
 
-Your library lives in two JSON files in this repository:
+Your library lives in three JSON files in this repository:
 
 - `data/games.json`
 - `data/journal.json`
+- `data/history.json` – the dated status changes shown in the Diary
 
 They are not part of the website build. The app reads and writes them with the GitHub API:
 
@@ -138,6 +140,20 @@ They are not part of the website build. The app reads and writes them with the G
 2. **On every change** – the change is kept on the device straight away. About 5 seconds after you stop editing, all pending changes are saved as **one commit** with a message like `Update library: edit Pragmata (status); add Hades`. The header shows Saved, Saving…, Unsaved changes, Offline or Save failed.
 3. **When you leave** the tab, the app tries to save immediately. Anything not saved stays on the device and is saved next time.
 4. **When you come back** to the tab, the app checks for commits made from other devices and brings them in.
+
+### The Diary
+
+The app records a dated entry whenever you change the status of a game, or of a game inside a collection. You can change an entry's date or delete it; neither changes the game's status. Adding a game and checking off DLC are not recorded.
+
+#### Importing past status changes
+
+Status changes made before the Diary can be recovered from the commit history. Do this **once**, after the version with the Diary is deployed, on an up-to-date checkout:
+
+```bash
+node scripts/backfill-history.js --dry-run
+```
+
+Check the list, run it again without `--dry-run`, then commit and push `data/history.json`. Dates are when each change was committed, in your computer's time zone. Don't run it again later: it would restore imported entries you have deleted.
 
 ### Editing from several devices
 
@@ -167,7 +183,7 @@ src/
 │   └── storage.js       # Wires the sync engine to the repository
 ├── sync/
 │   ├── engine.js        # Load, autosave, conflict handling
-│   ├── merge.js         # Three-way merge of games and journal
+│   ├── merge.js         # Three-way merge of games, journal and history
 │   └── summary.js       # Commit messages
 └── components/
     ├── SignIn.jsx
@@ -177,15 +193,17 @@ src/
     ├── AddGameModal.jsx
     ├── FilterBar.jsx
     ├── GameJournal.jsx
-    ├── AllJournal.jsx
+    ├── AllJournal.jsx   # The Diary
     ├── StatsPage.jsx
     ├── RandomPicker.jsx
     └── Icon.jsx
 data/
 ├── games.json
-└── journal.json
+├── journal.json
+└── history.json
 scripts/
 ├── add-game.js          # "Add game from IGDB" workflow script
+├── backfill-history.js  # One-time import of past status changes
 └── igdb.js              # IGDB search, matching and field mapping
 .github/workflows/
 ├── add-game.yml         # Add game from IGDB (run by hand)

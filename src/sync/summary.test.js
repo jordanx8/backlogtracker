@@ -38,3 +38,11 @@ test('no differences gives a generic message', () => {
   const lib = { games: [g(1, 'A')], journal: {} }
   assert.equal(summarizeChanges(lib, lib), 'Update library')
 })
+
+test('a re-dated or deleted diary entry names the game, or the game inside it', () => {
+  const games = [{ id: 1, title: 'Hades' }]
+  const entry = (date, subGame = null) => ({ id: 5, gameId: 1, subGame, date })
+  const lib = history => ({ games, journal: {}, history })
+  assert.equal(summarizeChanges(lib([entry('2026-12-01')]), lib([entry('2026-11-01')])), 'Update library: diary Hades')
+  assert.equal(summarizeChanges(lib([entry('2026-12-01', 'Mega Man 2')]), lib([])), 'Update library: diary Mega Man 2')
+})
